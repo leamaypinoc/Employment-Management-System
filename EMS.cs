@@ -98,6 +98,23 @@ namespace EmployeeManagementSystem
             return button;
         }
 
+        // Page title helper
+        private void PreparePage(string title)
+        {
+            page.Controls.Clear();
+
+            pageTitle = new Label
+            {
+                Text = title,
+                Font = new Font("Segoe UI", 21, FontStyle.Bold),
+                ForeColor = navy,
+                Location = new Point(5, 5),
+                Size = new Size(850, 45)
+            };
+
+            page.Controls.Add(pageTitle);
+        }
+
         // Employee data class
         private class Employee
         {
