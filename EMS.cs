@@ -30,7 +30,6 @@ namespace EmployeeManagementSystem
             BackColor = pale;
             Font = new Font("Segoe UI", 10F);
 
-            // Display main system
             ShowMainSystem();
         }
 
@@ -67,6 +66,36 @@ namespace EmployeeManagementSystem
 
             Controls.Add(page);
             Controls.Add(sidebar);
+        }
+
+        // Navigation button helper
+        private void AddNavigationButton(string text, int y, Action action)
+        {
+            Button button = MakeButton(text, 15, y, 190, 42);
+            button.TextAlign = ContentAlignment.MiddleLeft;
+            button.Padding = new Padding(14, 0, 0, 0);
+            button.Click += (s, e) => action();
+
+            sidebar.Controls.Add(button);
+        }
+
+        // Regular button helper
+        private Button MakeButton(string text, int x, int y, int width, int height)
+        {
+            Button button = new Button
+            {
+                Text = text,
+                Location = new Point(x, y),
+                Size = new Size(width, height),
+                BackColor = blue,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+
+            button.FlatAppearance.BorderSize = 0;
+            return button;
         }
 
         // Employee data class
