@@ -29,6 +29,44 @@ namespace EmployeeManagementSystem
             Size = new Size(1250, 780);
             BackColor = pale;
             Font = new Font("Segoe UI", 10F);
+
+            // Display main system
+            ShowMainSystem();
+        }
+
+        // Main system layout
+        private void ShowMainSystem()
+        {
+            Controls.Clear();
+
+            sidebar = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 220,
+                BackColor = navy
+            };
+
+            Label brand = new Label
+            {
+                Text = "EMPLOYEE\nMANAGEMENT\nSYSTEM",
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(18, 25),
+                Size = new Size(190, 85)
+            };
+
+            sidebar.Controls.Add(brand);
+
+            page = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = pale,
+                Padding = new Padding(22),
+                AutoScroll = true
+            };
+
+            Controls.Add(page);
+            Controls.Add(sidebar);
         }
 
         // Employee data class
