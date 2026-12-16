@@ -14,6 +14,14 @@ namespace EmployeeManagementSystem
         private readonly Color pale = Color.FromArgb(242, 245, 251);
         private readonly Color ink = Color.FromArgb(35, 43, 60);
 
+        // Employee collection
+        private readonly List<Employee> employees = new List<Employee>();
+
+        // Interface fields
+        private Panel sidebar;
+        private Panel page;
+        private Label pageTitle;
+
         public Form1()
         {
             Text = "Employee Management System";
