@@ -25,6 +25,9 @@ namespace EmployeeManagementSystem
         // Dashboard table
         private DataGridView dashboardGrid;
 
+        // Employees table
+        private DataGridView employeesGrid;
+
         public Form1()
         {
             Text = "Employee Management System";
@@ -125,7 +128,6 @@ namespace EmployeeManagementSystem
         {
             PreparePage("Dashboard");
 
-            // Summary cards
             AddStatCard("TOTAL EMPLOYEES", employees.Count.ToString(), 5, 60);
             AddStatCard("DEPARTMENTS", "4", 225, 60);
 
@@ -188,6 +190,40 @@ namespace EmployeeManagementSystem
             card.Controls.Add(heading);
             card.Controls.Add(number);
             page.Controls.Add(card);
+        }
+
+        // Employees page
+        private void ShowEmployees()
+        {
+            PreparePage("Employees");
+
+            Label info = new Label
+            {
+                Text = "View employee information.",
+                Location = new Point(8, 60),
+                Size = new Size(900, 28),
+                ForeColor = Color.DimGray
+            };
+
+            page.Controls.Add(info);
+
+            employeesGrid = new DataGridView
+            {
+                Location = new Point(8, 100),
+                Size = new Size(940, 390),
+                AllowUserToAddRows = false,
+                ReadOnly = true,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                BackgroundColor = Color.White
+            };
+
+            employeesGrid.Columns.Add("name", "Employee Name");
+            employeesGrid.Columns.Add("birthday", "Birthday");
+            employeesGrid.Columns.Add("department", "Department");
+
+            page.Controls.Add(employeesGrid);
         }
 
         // Employee data class
