@@ -22,6 +22,9 @@ namespace EmployeeManagementSystem
         private Panel page;
         private Label pageTitle;
 
+        // Dashboard table
+        private DataGridView dashboardGrid;
+
         public Form1()
         {
             Text = "Employee Management System";
@@ -66,6 +69,8 @@ namespace EmployeeManagementSystem
 
             Controls.Add(page);
             Controls.Add(sidebar);
+
+            ShowDashboard();
         }
 
         // Navigation button helper
@@ -113,6 +118,76 @@ namespace EmployeeManagementSystem
             };
 
             page.Controls.Add(pageTitle);
+        }
+
+        // Dashboard page
+        private void ShowDashboard()
+        {
+            PreparePage("Dashboard");
+
+            // Summary cards
+            AddStatCard("TOTAL EMPLOYEES", employees.Count.ToString(), 5, 60);
+            AddStatCard("DEPARTMENTS", "4", 225, 60);
+
+            Label info = new Label
+            {
+                Text = "Welcome to the Employee Management System.",
+                Location = new Point(8, 190),
+                Size = new Size(700, 30),
+                ForeColor = Color.DimGray
+            };
+
+            page.Controls.Add(info);
+
+            dashboardGrid = new DataGridView
+            {
+                Location = new Point(8, 225),
+                Size = new Size(940, 400),
+                AllowUserToAddRows = false,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                BackgroundColor = Color.White
+            };
+
+            dashboardGrid.Columns.Add("name", "Employee Name");
+            dashboardGrid.Columns.Add("department", "Department");
+
+            page.Controls.Add(dashboardGrid);
+        }
+
+        // Employee summary card helper
+        private void AddStatCard(string title, string value, int x, int y)
+        {
+            Panel card = new Panel
+            {
+                Location = new Point(x, y),
+                Size = new Size(205, 105),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            Label heading = new Label
+            {
+                Text = title,
+                Location = new Point(12, 12),
+                Size = new Size(180, 25),
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                ForeColor = Color.Gray
+            };
+
+            Label number = new Label
+            {
+                Text = value,
+                Location = new Point(12, 42),
+                Size = new Size(180, 45),
+                Font = new Font("Segoe UI", 19, FontStyle.Bold),
+                ForeColor = navy,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            card.Controls.Add(heading);
+            card.Controls.Add(number);
+            page.Controls.Add(card);
         }
 
         // Employee data class
