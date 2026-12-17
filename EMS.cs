@@ -84,6 +84,7 @@ namespace EmployeeManagementSystem
             AddNavigationButton("Dashboard", 135, ShowDashboard);
             AddNavigationButton("Employees", 190, ShowEmployees);
             AddNavigationButton("Add Employee", 245, ShowAddEmployee);
+            AddNavigationButton("Departments", 300, ShowDepartments);
 
             page = new Panel
             {
@@ -534,6 +535,104 @@ namespace EmployeeManagementSystem
                         employee.Name,
                         employee.Birthday.ToShortDateString(),
                         employee.Department);
+                }
+            }
+
+            // Refresh department tables
+            RefreshDepartmentTables();
+        }
+
+        // Departments page
+        private void ShowDepartments()
+        {
+            PreparePage("Departments");
+
+            Label info = new Label
+            {
+                Text = "Employees grouped by department.",
+                Location = new Point(8, 58),
+                Size = new Size(900, 28),
+                ForeColor = Color.DimGray
+            };
+
+            page.Controls.Add(info);
+
+            int[,] positions =
+            {
+                { 8, 100 },
+                { 485, 100 },
+                { 8, 370 },
+                { 485, 370 }
+            };
+
+            for (int i = 0; i < departmentNames.Length; i++)
+            {
+                Panel box = new Panel
+                {
+                    Location = new Point(positions[i, 0], positions[i, 1]),
+                    Size = new Size(445, 245),
+                    BackColor = Color.White,
+                    BorderStyle = BorderStyle.FixedSingle
+                };
+
+                Label heading = new Label
+                {
+                    Text = departmentNames[i],
+                    Location = new Point(12, 8),
+                    Size = new Size(400, 30),
+                    Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                    ForeColor = navy
+                };
+
+                DataGridView grid = new DataGridView
+                {
+                    Location = new Point(10, 45),
+                    Size = new Size(420, 185),
+                    ReadOnly = true,
+                    AllowUserToAddRows = false,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White,
+                    RowHeadersVisible = false,
+                    Tag = departmentNames[i]
+                };
+
+                grid.Columns.Add("name", "Employee Name");
+                grid.Columns.Add("birthday", "Birthday");
+
+                box.Controls.Add(heading);
+                box.Controls.Add(grid);
+                page.Controls.Add(box);
+            }
+
+            RefreshDepartmentTables();
+        }
+
+        // Refresh department tables
+        private void RefreshDepartmentTables()
+        {
+            if (page == null || page.IsDisposed)
+                return;
+
+            foreach (Control control in page.Controls)
+            {
+                if (control is Panel box)
+                {
+                    foreach (Control child in box.Controls)
+                    {
+                        if (child is DataGridView grid &&
+                            grid.Tag is string department)
+                        {
+                            grid.Rows.Clear();
+
+                            foreach (Employee employee in employees
+                                .Where(x => x.Department == department))
+                            {
+                                grid.Rows.Add(
+                                    employee.Name,
+                                    employee.Birthday.ToShortDateString());
+                            }
+                        }
+                    }
                 }
             }
         }
