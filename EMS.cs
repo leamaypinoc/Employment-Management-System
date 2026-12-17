@@ -253,6 +253,7 @@ namespace EmployeeManagementSystem
                 Location = new Point(8, 65),
                 Size = new Size(180, 25)
             };
+
             page.Controls.Add(nameLabel);
 
             txtName = new TextBox
@@ -260,6 +261,7 @@ namespace EmployeeManagementSystem
                 Location = new Point(8, 92),
                 Size = new Size(250, 32)
             };
+
             page.Controls.Add(txtName);
 
             Label birthdayLabel = new Label
@@ -268,6 +270,7 @@ namespace EmployeeManagementSystem
                 Location = new Point(285, 65),
                 Size = new Size(180, 25)
             };
+
             page.Controls.Add(birthdayLabel);
 
             dtpBirthday = new DateTimePicker
@@ -277,6 +280,7 @@ namespace EmployeeManagementSystem
                 Format = DateTimePickerFormat.Short,
                 MaxDate = DateTime.Today
             };
+
             page.Controls.Add(dtpBirthday);
 
             Label departmentLabel = new Label
@@ -285,6 +289,7 @@ namespace EmployeeManagementSystem
                 Location = new Point(530, 65),
                 Size = new Size(180, 25)
             };
+
             page.Controls.Add(departmentLabel);
 
             cmbDepartment = new ComboBox
@@ -296,6 +301,7 @@ namespace EmployeeManagementSystem
 
             cmbDepartment.Items.AddRange(departmentNames);
             cmbDepartment.SelectedIndex = 0;
+
             page.Controls.Add(cmbDepartment);
 
             Button add = MakeButton("ADD", 8, 145, 135, 40);
@@ -318,7 +324,25 @@ namespace EmployeeManagementSystem
         // Employee registration action
         private void AddEmployeeRecord()
         {
-            // Registration functionality will be added in the next commit.
+            if (string.IsNullOrWhiteSpace(txtName.Text))
+            {
+                MessageBox.Show("Please enter the employee name.");
+                txtName.Focus();
+                return;
+            }
+
+            Employee employee = new Employee
+            {
+                Name = txtName.Text.Trim(),
+                Birthday = dtpBirthday.Value.Date,
+                Department = cmbDepartment.Text
+            };
+
+            employees.Add(employee);
+
+            MessageBox.Show("Employee added successfully!");
+
+            ClearEmployeeFields();
         }
 
         // Employee data class
