@@ -62,6 +62,10 @@ namespace EmployeeManagementSystem
 
             sidebar.Controls.Add(brand);
 
+            // Dashboard and Employees navigation
+            AddNavigationButton("Dashboard", 135, ShowDashboard);
+            AddNavigationButton("Employees", 190, ShowEmployees);
+
             page = new Panel
             {
                 Dock = DockStyle.Fill,
