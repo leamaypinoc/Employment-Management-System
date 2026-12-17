@@ -8,42 +8,46 @@ namespace EmployeeManagementSystem
 {
     public class Form1 : Form
     {
-        // Application colors
-        private readonly Color navy = Color.FromArgb(12, 24, 75);
-        private readonly Color blue = Color.FromArgb(25, 55, 145);
-        private readonly Color pale = Color.FromArgb(242, 245, 251);
-        private readonly Color ink = Color.FromArgb(35, 43, 60);
+        // Colors
+        private Color navy = Color.FromArgb(12, 24, 75);
+        private Color blue = Color.FromArgb(25, 55, 145);
+        private Color pale = Color.FromArgb(242, 245, 251);
+        private Color ink = Color.FromArgb(35, 43, 60);
 
-        // Employee collection
-        private readonly List<Employee> employees = new List<Employee>();
-
-        // Selected employee
+        // Employee records
+        private List<Employee> employees = new List<Employee>();
         private Employee selectedEmployee;
 
-        // Interface fields
+        // Main panels
         private Panel sidebar;
         private Panel page;
         private Label pageTitle;
 
-        // Dashboard table
+        // Tables
         private DataGridView dashboardGrid;
-
-        // Employees table
         private DataGridView employeesGrid;
-
-        // Add employee table
         private DataGridView addEmployeeGrid;
 
-        // Employee registration fields
+        // Add employee controls
         private TextBox txtName;
         private DateTimePicker dtpBirthday;
         private ComboBox cmbDepartment;
         private Button saveEmployeeButton;
 
-        // Department names
-        private readonly string[] departmentNames =
+        // Payroll controls
+        private ComboBox cmbPayrollEmployee;
+        private TextBox txtHours;
+        private Label lblPayrollDepartment;
+        private Label lblPayrollRate;
+        private Label lblPayrollResult;
+        private Employee selectedDashboardEmployee;
+
+        private string[] departmentNames =
         {
-            "Computer Tech", "Managers", "Production", "Engineers"
+            "Computer Tech",
+            "Managers",
+            "Production",
+            "Engineers"
         };
 
         public Form1()
@@ -57,68 +61,96 @@ namespace EmployeeManagementSystem
             ShowMainSystem();
         }
 
-        // Main system layout
+        // MAIN APPLICATION WINDOW
         private void ShowMainSystem()
         {
             Controls.Clear();
 
             sidebar = new Panel
             {
-                Dock = DockStyle.Left,
-                Width = 220,
+                Location = new Point(0, 0),
+                Size = new Size(260, 750),
                 BackColor = navy
             };
 
-            Label brand = new Label
+            Controls.Add(sidebar);
+
+            Label systemTitle = new Label
             {
-                Text = "EMPLOYEE\nMANAGEMENT\nSYSTEM",
+                Text = "EMPLOYEE\nMANAGEMENT",
+                Location = new Point(20, 25),
+                Size = new Size(220, 70),
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
-                Location = new Point(18, 25),
-                Size = new Size(190, 85)
+                Font = new Font("Segoe UI", 17, FontStyle.Bold)
             };
 
-            sidebar.Controls.Add(brand);
+            sidebar.Controls.Add(systemTitle);
 
-            // Navigation buttons
-            AddNavigationButton("Dashboard", 135, ShowDashboard);
-            AddNavigationButton("Employees", 190, ShowEmployees);
-            AddNavigationButton("Add Employee", 245, ShowAddEmployee);
-            AddNavigationButton("Departments", 300, ShowDepartments);
+            AddNavigationButton("Dashboard", 120, ShowDashboard);
+            AddNavigationButton("Employees", 180, ShowEmployees);
+            AddNavigationButton("Add Employee", 240, ShowAddEmployee);
+            AddNavigationButton("Payroll", 300, ShowPayroll);
+            AddNavigationButton("Departments", 360, ShowDepartments);
 
             page = new Panel
             {
-                Dock = DockStyle.Fill,
+                Location = new Point(260, 0),
+                Size = new Size(975, 750),
                 BackColor = pale,
-                Padding = new Padding(22),
                 AutoScroll = true
             };
 
             Controls.Add(page);
-            Controls.Add(sidebar);
 
             ShowDashboard();
         }
 
-        // Navigation button helper
-        private void AddNavigationButton(string text, int y, Action action)
+        // NAVIGATION BUTTONS
+        private void AddNavigationButton(string text, int top, Action action)
         {
-            Button button = MakeButton(text, 15, y, 190, 42);
-            button.TextAlign = ContentAlignment.MiddleLeft;
-            button.Padding = new Padding(14, 0, 0, 0);
-            button.Click += (s, e) => action();
+            Button button = new Button
+            {
+                Text = text,
+                Location = new Point(20, top),
+                Size = new Size(220, 45),
+                BackColor = blue,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+
+            button.FlatAppearance.BorderSize = 0;
+            button.Click += (sender, e) => action();
 
             sidebar.Controls.Add(button);
         }
 
-        // Regular button helper
-        private Button MakeButton(string text, int x, int y, int width, int height)
+        // PREPARE PAGE
+        private void PreparePage(string title)
+        {
+            page.Controls.Clear();
+
+            pageTitle = new Label
+            {
+                Text = title,
+                Location = new Point(8, 20),
+                Size = new Size(700, 40),
+                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                ForeColor = navy
+            };
+
+            page.Controls.Add(pageTitle);
+        }
+
+        // CREATE BUTTON
+        private Button MakeButton(string text, int x, int y, int width, Action action)
         {
             Button button = new Button
             {
                 Text = text,
                 Location = new Point(x, y),
-                Size = new Size(width, height),
+                Size = new Size(width, 38),
                 BackColor = blue,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -127,155 +159,101 @@ namespace EmployeeManagementSystem
             };
 
             button.FlatAppearance.BorderSize = 0;
+            button.Click += (sender, e) => action();
+
             return button;
         }
 
-        // Page title helper
-        private void PreparePage(string title)
+        // CREATE TABLE
+        private DataGridView CreateTable(int x, int y, int width, int height)
         {
-            page.Controls.Clear();
-
-            pageTitle = new Label
+            DataGridView grid = new DataGridView
             {
-                Text = title,
-                Font = new Font("Segoe UI", 21, FontStyle.Bold),
-                ForeColor = navy,
-                Location = new Point(5, 5),
-                Size = new Size(850, 45)
+                Location = new Point(x, y),
+                Size = new Size(width, height),
+                BackgroundColor = Color.White,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                RowHeadersVisible = false
             };
 
-            page.Controls.Add(pageTitle);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = navy;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            grid.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 9, FontStyle.Bold);
+            grid.EnableHeadersVisualStyles = false;
+
+            return grid;
         }
 
-        // Dashboard page
+        // DASHBOARD PAGE
         private void ShowDashboard()
         {
             PreparePage("Dashboard");
 
-            AddStatCard("TOTAL EMPLOYEES", employees.Count.ToString(), 5, 60);
-            AddStatCard("DEPARTMENTS", "4", 225, 60);
-
-            Label info = new Label
+            Label totalLabel = new Label
             {
-                Text = "Welcome to the Employee Management System.",
-                Location = new Point(8, 190),
-                Size = new Size(700, 30),
-                ForeColor = Color.DimGray
+                Text = "Total Employees: " + employees.Count,
+                Location = new Point(8, 75),
+                Size = new Size(300, 35),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                ForeColor = blue
             };
 
-            page.Controls.Add(info);
+            page.Controls.Add(totalLabel);
 
-            dashboardGrid = new DataGridView
-            {
-                Location = new Point(8, 225),
-                Size = new Size(940, 400),
-                AllowUserToAddRows = false,
-                ReadOnly = true,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
-            };
+            dashboardGrid = CreateTable(8, 125, 920, 480);
 
-            dashboardGrid.Columns.Add("name", "Employee Name");
-            dashboardGrid.Columns.Add("department", "Department");
+            dashboardGrid.Columns.Add("Name", "Employee Name");
+            dashboardGrid.Columns.Add("Department", "Department");
+            dashboardGrid.Columns.Add("Hours", "Hours Worked");
+            dashboardGrid.Columns.Add("Salary", "Total Salary");
 
             page.Controls.Add(dashboardGrid);
 
             RefreshAllTables();
         }
 
-        // Employee summary card helper
-        private void AddStatCard(string title, string value, int x, int y)
-        {
-            Panel card = new Panel
-            {
-                Location = new Point(x, y),
-                Size = new Size(205, 105),
-                BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            Label heading = new Label
-            {
-                Text = title,
-                Location = new Point(12, 12),
-                Size = new Size(180, 25),
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                ForeColor = Color.Gray
-            };
-
-            Label number = new Label
-            {
-                Text = value,
-                Location = new Point(12, 42),
-                Size = new Size(180, 45),
-                Font = new Font("Segoe UI", 19, FontStyle.Bold),
-                ForeColor = navy,
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-
-            card.Controls.Add(heading);
-            card.Controls.Add(number);
-            page.Controls.Add(card);
-        }
-
-        // Employees page
+        // EMPLOYEES PAGE
         private void ShowEmployees()
         {
             PreparePage("Employees");
 
-            Label info = new Label
+            employeesGrid = CreateTable(8, 90, 920, 450);
+
+            employeesGrid.Columns.Add("Name", "Employee Name");
+            employeesGrid.Columns.Add("Birthday", "Birthday");
+            employeesGrid.Columns.Add("Department", "Department");
+
+            employeesGrid.SelectionChanged += (sender, e) =>
             {
-                Text = "Select an employee to edit or delete.",
-                Location = new Point(8, 60),
-                Size = new Size(900, 28),
-                ForeColor = Color.DimGray
-            };
-
-            page.Controls.Add(info);
-
-            employeesGrid = new DataGridView
-            {
-                Location = new Point(8, 100),
-                Size = new Size(940, 390),
-                AllowUserToAddRows = false,
-                ReadOnly = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
-            };
-
-            employeesGrid.Columns.Add("name", "Employee Name");
-            employeesGrid.Columns.Add("birthday", "Birthday");
-            employeesGrid.Columns.Add("department", "Department");
-
-            employeesGrid.SelectionChanged += (s, e) =>
-            {
-                if (employeesGrid.SelectedRows.Count > 0)
+                if (employeesGrid.CurrentRow != null &&
+                    employeesGrid.CurrentRow.Index >= 0 &&
+                    employeesGrid.CurrentRow.Index < employees.Count)
                 {
-                    int index = employeesGrid.SelectedRows[0].Index;
-
-                    if (index >= 0 && index < employees.Count)
-                    {
-                        selectedEmployee = employees[index];
-                    }
+                    selectedEmployee =
+                        employees[employeesGrid.CurrentRow.Index];
                 }
             };
 
             page.Controls.Add(employeesGrid);
 
-            Button edit = MakeButton("EDIT", 8, 510, 135, 40);
-            edit.Click += (s, e) => LoadSelectedEmployeeForEditing();
-            page.Controls.Add(edit);
+            page.Controls.Add(MakeButton(
+                "EDIT EMPLOYEE", 8, 560, 160,
+                LoadSelectedEmployeeForEditing));
 
-            Button delete = MakeButton("DELETE", 155, 510, 135, 40);
-            delete.Click += (s, e) => DeleteSelectedEmployee();
-            page.Controls.Add(delete);
+            page.Controls.Add(MakeButton(
+                "DELETE EMPLOYEE", 180, 560, 170,
+                DeleteSelectedEmployee));
 
             RefreshAllTables();
         }
 
-        // Add employee registration form
+        // ADD EMPLOYEE PAGE
         private void ShowAddEmployee()
         {
             PreparePage("Add Employee");
@@ -283,7 +261,7 @@ namespace EmployeeManagementSystem
             Label nameLabel = new Label
             {
                 Text = "Employee Name",
-                Location = new Point(8, 65),
+                Location = new Point(8, 75),
                 Size = new Size(180, 25)
             };
 
@@ -291,8 +269,8 @@ namespace EmployeeManagementSystem
 
             txtName = new TextBox
             {
-                Location = new Point(8, 92),
-                Size = new Size(250, 32)
+                Location = new Point(8, 103),
+                Size = new Size(280, 30)
             };
 
             page.Controls.Add(txtName);
@@ -300,7 +278,7 @@ namespace EmployeeManagementSystem
             Label birthdayLabel = new Label
             {
                 Text = "Birthday",
-                Location = new Point(285, 65),
+                Location = new Point(320, 75),
                 Size = new Size(180, 25)
             };
 
@@ -308,10 +286,9 @@ namespace EmployeeManagementSystem
 
             dtpBirthday = new DateTimePicker
             {
-                Location = new Point(285, 92),
-                Size = new Size(220, 32),
-                Format = DateTimePickerFormat.Short,
-                MaxDate = DateTime.Today
+                Location = new Point(320, 103),
+                Size = new Size(220, 30),
+                Format = DateTimePickerFormat.Short
             };
 
             page.Controls.Add(dtpBirthday);
@@ -319,7 +296,7 @@ namespace EmployeeManagementSystem
             Label departmentLabel = new Label
             {
                 Text = "Department",
-                Location = new Point(530, 65),
+                Location = new Point(570, 75),
                 Size = new Size(180, 25)
             };
 
@@ -327,86 +304,47 @@ namespace EmployeeManagementSystem
 
             cmbDepartment = new ComboBox
             {
-                Location = new Point(530, 92),
-                Size = new Size(220, 32),
+                Location = new Point(570, 103),
+                Size = new Size(250, 30),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
 
             cmbDepartment.Items.AddRange(departmentNames);
-            cmbDepartment.SelectedIndex = 0;
-
             page.Controls.Add(cmbDepartment);
 
-            string buttonText = selectedEmployee == null ? "ADD" : "UPDATE";
-
-            saveEmployeeButton = MakeButton(buttonText, 8, 145, 135, 40);
-
-            saveEmployeeButton.Click += (s, e) =>
-            {
-                if (selectedEmployee == null)
-                {
-                    AddEmployeeRecord();
-                }
-                else
-                {
-                    EditEmployeeRecord();
-                }
-            };
+            saveEmployeeButton = MakeButton(
+                "ADD EMPLOYEE", 8, 155, 160, SaveEmployeeRecord);
 
             page.Controls.Add(saveEmployeeButton);
 
-            Button clear = MakeButton("CLEAR", 155, 145, 135, 40);
-            clear.Click += (s, e) => ClearEmployeeFields();
+            page.Controls.Add(MakeButton(
+                "CLEAR", 180, 155, 120, ClearEmployeeFields));
 
-            page.Controls.Add(clear);
+            addEmployeeGrid = CreateTable(8, 220, 920, 350);
 
-            // Employee records table
-            addEmployeeGrid = new DataGridView
-            {
-                Location = new Point(8, 220),
-                Size = new Size(940, 350),
-                AllowUserToAddRows = false,
-                ReadOnly = true,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
-            };
-
-            addEmployeeGrid.Columns.Add("name", "Employee Name");
-            addEmployeeGrid.Columns.Add("birthday", "Birthday");
-            addEmployeeGrid.Columns.Add("department", "Department");
+            addEmployeeGrid.Columns.Add("Name", "Employee Name");
+            addEmployeeGrid.Columns.Add("Birthday", "Birthday");
+            addEmployeeGrid.Columns.Add("Department", "Department");
 
             page.Controls.Add(addEmployeeGrid);
-
-            // Load selected employee information
-            if (selectedEmployee != null)
-            {
-                txtName.Text = selectedEmployee.Name;
-                dtpBirthday.Value = selectedEmployee.Birthday;
-                cmbDepartment.Text = selectedEmployee.Department;
-            }
 
             RefreshAllTables();
         }
 
-        // Clear employee registration fields
-        private void ClearEmployeeFields()
+        // SAVE EMPLOYEE RECORD
+        private void SaveEmployeeRecord()
         {
-            if (txtName != null)
-                txtName.Clear();
-
-            if (dtpBirthday != null)
-                dtpBirthday.Value = DateTime.Today;
-
-            if (cmbDepartment != null)
-                cmbDepartment.SelectedIndex = 0;
-
-            selectedEmployee = null;
-
-            if (saveEmployeeButton != null)
-                saveEmployeeButton.Text = "ADD";
+            if (selectedEmployee == null)
+            {
+                AddEmployeeRecord();
+            }
+            else
+            {
+                EditEmployeeRecord();
+            }
         }
 
-        // Employee registration action
+        // ADD EMPLOYEE RECORD
         private void AddEmployeeRecord()
         {
             if (string.IsNullOrWhiteSpace(txtName.Text))
@@ -416,27 +354,36 @@ namespace EmployeeManagementSystem
                 return;
             }
 
+            if (cmbDepartment.SelectedIndex == -1)
+            {
+                MessageBox.Show("Please select a department.");
+                cmbDepartment.Focus();
+                return;
+            }
+
             Employee employee = new Employee
             {
                 Name = txtName.Text.Trim(),
                 Birthday = dtpBirthday.Value.Date,
-                Department = cmbDepartment.Text
+                Department = cmbDepartment.Text,
+                HoursWorked = 0,
+                TotalSalary = 0
             };
 
             employees.Add(employee);
 
-            MessageBox.Show("Employee added successfully!");
+            MessageBox.Show("Employee added successfully.");
 
             ClearEmployeeFields();
             RefreshAllTables();
         }
 
-        // Edit employee information
+        // EDIT EMPLOYEE RECORD
         private void EditEmployeeRecord()
         {
             if (selectedEmployee == null)
             {
-                MessageBox.Show("Select an employee first.");
+                MessageBox.Show("Please select an employee first.");
                 return;
             }
 
@@ -447,18 +394,24 @@ namespace EmployeeManagementSystem
                 return;
             }
 
+            if (cmbDepartment.SelectedIndex == -1)
+            {
+                MessageBox.Show("Please select a department.");
+                cmbDepartment.Focus();
+                return;
+            }
+
             selectedEmployee.Name = txtName.Text.Trim();
             selectedEmployee.Birthday = dtpBirthday.Value.Date;
             selectedEmployee.Department = cmbDepartment.Text;
 
-            MessageBox.Show("Employee information updated!");
+            MessageBox.Show("Employee updated successfully.");
 
-            selectedEmployee = null;
             ClearEmployeeFields();
             RefreshAllTables();
         }
 
-        // Delete selected employee
+        // DELETE SELECTED EMPLOYEE
         private void DeleteSelectedEmployee()
         {
             if (selectedEmployee == null)
@@ -467,40 +420,131 @@ namespace EmployeeManagementSystem
                 return;
             }
 
-            DialogResult answer = MessageBox.Show(
-                "Are you sure you want to delete " + selectedEmployee.Name + "?",
+            DialogResult result = MessageBox.Show(
+                "Are you sure you want to delete this employee?",
                 "Confirm Delete",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
-            if (answer == DialogResult.Yes)
+            if (result == DialogResult.Yes)
             {
                 employees.Remove(selectedEmployee);
                 selectedEmployee = null;
 
-                ClearEmployeeFields();
-                RefreshAllTables();
+                MessageBox.Show("Employee deleted successfully.");
 
-                MessageBox.Show("Employee deleted.");
+                ShowEmployees();
             }
         }
 
-        // Load selected employee for editing
+        // LOAD EMPLOYEE FOR EDITING
         private void LoadSelectedEmployeeForEditing()
         {
             if (selectedEmployee == null)
             {
-                MessageBox.Show("Select an employee first.");
+                MessageBox.Show("Please select an employee first.");
                 return;
             }
 
             ShowAddEmployee();
+
+            txtName.Text = selectedEmployee.Name;
+            dtpBirthday.Value = selectedEmployee.Birthday;
+            cmbDepartment.SelectedItem = selectedEmployee.Department;
+
+            saveEmployeeButton.Text = "UPDATE EMPLOYEE";
         }
 
-        // Refresh all employee tables
+        // CLEAR EMPLOYEE FIELDS
+        private void ClearEmployeeFields()
+        {
+            if (txtName != null)
+            {
+                txtName.Clear();
+            }
+
+            if (dtpBirthday != null)
+            {
+                dtpBirthday.Value = DateTime.Today;
+            }
+
+            if (cmbDepartment != null)
+            {
+                cmbDepartment.SelectedIndex = -1;
+            }
+
+            selectedEmployee = null;
+
+            if (saveEmployeeButton != null)
+            {
+                saveEmployeeButton.Text = "ADD EMPLOYEE";
+            }
+        }
+
+        // DEPARTMENT PAGE
+        private void ShowDepartments()
+        {
+            PreparePage("Departments");
+
+            string[] departments =
+            {
+                "Computer Tech",
+                "Managers",
+                "Production",
+                "Engineers"
+            };
+
+            int[,] positions =
+            {
+                { 8, 90 },
+                { 485, 90 },
+                { 8, 370 },
+                { 485, 370 }
+            };
+
+            for (int i = 0; i < departments.Length; i++)
+            {
+                Panel departmentPanel = new Panel
+                {
+                    Location = new Point(positions[i, 0], positions[i, 1]),
+                    Size = new Size(445, 245),
+                    BackColor = Color.White,
+                    BorderStyle = BorderStyle.FixedSingle
+                };
+
+                Label departmentTitle = new Label
+                {
+                    Text = departments[i],
+                    Location = new Point(12, 10),
+                    Size = new Size(400, 30),
+                    Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                    ForeColor = navy
+                };
+
+                departmentPanel.Controls.Add(departmentTitle);
+
+                DataGridView departmentGrid = CreateTable(
+                    10, 50, 420, 180);
+
+                departmentGrid.Columns.Add(
+                    "Name", "Employee Name");
+
+                departmentGrid.Columns.Add(
+                    "Birthday", "Birthday");
+
+                departmentGrid.Tag = departments[i];
+
+                departmentPanel.Controls.Add(departmentGrid);
+                page.Controls.Add(departmentPanel);
+            }
+
+            RefreshAllTables();
+        }
+
+        // REFRESH ALL TABLES
         private void RefreshAllTables()
         {
-            if (dashboardGrid != null && !dashboardGrid.IsDisposed)
+            if (dashboardGrid != null)
             {
                 dashboardGrid.Rows.Clear();
 
@@ -508,11 +552,13 @@ namespace EmployeeManagementSystem
                 {
                     dashboardGrid.Rows.Add(
                         employee.Name,
-                        employee.Department);
+                        employee.Department,
+                        employee.HoursWorked,
+                        employee.TotalSalary.ToString("C"));
                 }
             }
 
-            if (employeesGrid != null && !employeesGrid.IsDisposed)
+            if (employeesGrid != null)
             {
                 employeesGrid.Rows.Clear();
 
@@ -525,7 +571,7 @@ namespace EmployeeManagementSystem
                 }
             }
 
-            if (addEmployeeGrid != null && !addEmployeeGrid.IsDisposed)
+            if (addEmployeeGrid != null)
             {
                 addEmployeeGrid.Rows.Clear();
 
@@ -538,98 +584,36 @@ namespace EmployeeManagementSystem
                 }
             }
 
-            // Refresh department tables
             RefreshDepartmentTables();
         }
 
-        // Departments page
-        private void ShowDepartments()
-        {
-            PreparePage("Departments");
-
-            Label info = new Label
-            {
-                Text = "Employees grouped by department.",
-                Location = new Point(8, 58),
-                Size = new Size(900, 28),
-                ForeColor = Color.DimGray
-            };
-
-            page.Controls.Add(info);
-
-            int[,] positions =
-            {
-                { 8, 100 },
-                { 485, 100 },
-                { 8, 370 },
-                { 485, 370 }
-            };
-
-            for (int i = 0; i < departmentNames.Length; i++)
-            {
-                Panel box = new Panel
-                {
-                    Location = new Point(positions[i, 0], positions[i, 1]),
-                    Size = new Size(445, 245),
-                    BackColor = Color.White,
-                    BorderStyle = BorderStyle.FixedSingle
-                };
-
-                Label heading = new Label
-                {
-                    Text = departmentNames[i],
-                    Location = new Point(12, 8),
-                    Size = new Size(400, 30),
-                    Font = new Font("Segoe UI", 13, FontStyle.Bold),
-                    ForeColor = navy
-                };
-
-                DataGridView grid = new DataGridView
-                {
-                    Location = new Point(10, 45),
-                    Size = new Size(420, 185),
-                    ReadOnly = true,
-                    AllowUserToAddRows = false,
-                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                    BackgroundColor = Color.White,
-                    RowHeadersVisible = false,
-                    Tag = departmentNames[i]
-                };
-
-                grid.Columns.Add("name", "Employee Name");
-                grid.Columns.Add("birthday", "Birthday");
-
-                box.Controls.Add(heading);
-                box.Controls.Add(grid);
-                page.Controls.Add(box);
-            }
-
-            RefreshDepartmentTables();
-        }
-
-        // Refresh department tables
+        // REFRESH DEPARTMENT TABLES
         private void RefreshDepartmentTables()
         {
             if (page == null || page.IsDisposed)
+            {
                 return;
+            }
 
             foreach (Control control in page.Controls)
             {
-                if (control is Panel box)
+                if (control is Panel departmentPanel)
                 {
-                    foreach (Control child in box.Controls)
+                    foreach (Control child in departmentPanel.Controls)
                     {
-                        if (child is DataGridView grid &&
-                            grid.Tag is string department)
+                        if (child is DataGridView departmentGrid &&
+                            departmentGrid.Tag is string departmentName)
                         {
-                            grid.Rows.Clear();
+                            departmentGrid.Rows.Clear();
 
-                            foreach (Employee employee in employees
-                                .Where(x => x.Department == department))
+                            foreach (Employee employee in employees)
                             {
-                                grid.Rows.Add(
-                                    employee.Name,
-                                    employee.Birthday.ToShortDateString());
+                                if (employee.Department == departmentName)
+                                {
+                                    departmentGrid.Rows.Add(
+                                        employee.Name,
+                                        employee.Birthday.ToShortDateString());
+                                }
                             }
                         }
                     }
@@ -637,7 +621,82 @@ namespace EmployeeManagementSystem
             }
         }
 
-        // Employee data class
+        // PAYROLL PAGE
+        private void ShowPayroll()
+        {
+            PreparePage("Payroll");
+
+            Label employeeLabel = new Label
+            {
+                Text = "Select Employee",
+                Location = new Point(8, 65),
+                Size = new Size(180, 25)
+            };
+
+            page.Controls.Add(employeeLabel);
+
+            cmbPayrollEmployee = new ComboBox
+            {
+                Location = new Point(8, 93),
+                Size = new Size(300, 32),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+
+            foreach (Employee employee in employees)
+            {
+                cmbPayrollEmployee.Items.Add(employee.Name);
+            }
+
+            page.Controls.Add(cmbPayrollEmployee);
+
+            Label hoursLabel = new Label
+            {
+                Text = "Hours Worked",
+                Location = new Point(8, 155),
+                Size = new Size(180, 25)
+            };
+
+            page.Controls.Add(hoursLabel);
+
+            txtHours = new TextBox
+            {
+                Location = new Point(8, 183),
+                Size = new Size(200, 32)
+            };
+
+            page.Controls.Add(txtHours);
+
+            lblPayrollDepartment = new Label
+            {
+                Text = "Department: -",
+                Location = new Point(340, 65),
+                Size = new Size(250, 30)
+            };
+
+            page.Controls.Add(lblPayrollDepartment);
+
+            lblPayrollRate = new Label
+            {
+                Text = "Hourly Rate: -",
+                Location = new Point(590, 65),
+                Size = new Size(250, 30)
+            };
+
+            page.Controls.Add(lblPayrollRate);
+
+            lblPayrollResult = new Label
+            {
+                Text = "₱0.00",
+                Location = new Point(8, 250),
+                Size = new Size(500, 60),
+                Font = new Font("Segoe UI", 25, FontStyle.Bold),
+                ForeColor = blue
+            };
+
+            page.Controls.Add(lblPayrollResult);
+        }
+
+        // EMPLOYEE CLASS
         private class Employee
         {
             public string Name { get; set; } = "";
