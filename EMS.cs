@@ -17,6 +17,9 @@ namespace EmployeeManagementSystem
         // Employee collection
         private readonly List<Employee> employees = new List<Employee>();
 
+        // Selected employee
+        private Employee selectedEmployee;
+
         // Interface fields
         private Panel sidebar;
         private Panel page;
@@ -32,7 +35,7 @@ namespace EmployeeManagementSystem
         private TextBox txtName;
         private DateTimePicker dtpBirthday;
         private ComboBox cmbDepartment;
-        private DataGridView addEmployeeGrid;
+        private Button saveEmployeeButton;
 
         // Department names
         private readonly string[] departmentNames =
@@ -74,9 +77,10 @@ namespace EmployeeManagementSystem
 
             sidebar.Controls.Add(brand);
 
-            // Dashboard and Employees navigation
+            // Navigation buttons
             AddNavigationButton("Dashboard", 135, ShowDashboard);
             AddNavigationButton("Employees", 190, ShowEmployees);
+            AddNavigationButton("Add Employee", 245, ShowAddEmployee);
 
             page = new Panel
             {
@@ -171,6 +175,8 @@ namespace EmployeeManagementSystem
             dashboardGrid.Columns.Add("department", "Department");
 
             page.Controls.Add(dashboardGrid);
+
+            RefreshAllTables();
         }
 
         // Employee summary card helper
@@ -215,7 +221,7 @@ namespace EmployeeManagementSystem
 
             Label info = new Label
             {
-                Text = "View employee information.",
+                Text = "Select an employee to edit or delete.",
                 Location = new Point(8, 60),
                 Size = new Size(900, 28),
                 ForeColor = Color.DimGray
@@ -239,7 +245,30 @@ namespace EmployeeManagementSystem
             employeesGrid.Columns.Add("birthday", "Birthday");
             employeesGrid.Columns.Add("department", "Department");
 
+            employeesGrid.SelectionChanged += (s, e) =>
+            {
+                if (employeesGrid.SelectedRows.Count > 0)
+                {
+                    int index = employeesGrid.SelectedRows[0].Index;
+
+                    if (index >= 0 && index < employees.Count)
+                    {
+                        selectedEmployee = employees[index];
+                    }
+                }
+            };
+
             page.Controls.Add(employeesGrid);
+
+            Button edit = MakeButton("EDIT", 8, 510, 135, 40);
+            edit.Click += (s, e) => LoadSelectedEmployeeForEditing();
+            page.Controls.Add(edit);
+
+            Button delete = MakeButton("DELETE", 155, 510, 135, 40);
+            delete.Click += (s, e) => DeleteSelectedEmployee();
+            page.Controls.Add(delete);
+
+            RefreshAllTables();
         }
 
         // Add employee registration form
@@ -304,21 +333,54 @@ namespace EmployeeManagementSystem
 
             page.Controls.Add(cmbDepartment);
 
-            Button add = MakeButton("ADD", 8, 145, 135, 40);
-            add.Click += (s, e) => AddEmployeeRecord();
-            page.Controls.Add(add);
+            string buttonText = selectedEmployee == null ? "ADD" : "UPDATE";
+
+            saveEmployeeButton = MakeButton(buttonText, 8, 145, 135, 40);
+
+            saveEmployeeButton.Click += (s, e) =>
+            {
+                if (selectedEmployee == null)
+                {
+                    AddEmployeeRecord();
+                }
+                else
+                {
+                    EditEmployeeRecord();
+                }
+            };
+
+            page.Controls.Add(saveEmployeeButton);
 
             Button clear = MakeButton("CLEAR", 155, 145, 135, 40);
             clear.Click += (s, e) => ClearEmployeeFields();
+
             page.Controls.Add(clear);
+
+            // Load selected employee information
+            if (selectedEmployee != null)
+            {
+                txtName.Text = selectedEmployee.Name;
+                dtpBirthday.Value = selectedEmployee.Birthday;
+                cmbDepartment.Text = selectedEmployee.Department;
+            }
         }
 
         // Clear employee registration fields
         private void ClearEmployeeFields()
         {
-            txtName.Clear();
-            dtpBirthday.Value = DateTime.Today;
-            cmbDepartment.SelectedIndex = 0;
+            if (txtName != null)
+                txtName.Clear();
+
+            if (dtpBirthday != null)
+                dtpBirthday.Value = DateTime.Today;
+
+            if (cmbDepartment != null)
+                cmbDepartment.SelectedIndex = 0;
+
+            selectedEmployee = null;
+
+            if (saveEmployeeButton != null)
+                saveEmployeeButton.Text = "ADD";
         }
 
         // Employee registration action
@@ -343,6 +405,104 @@ namespace EmployeeManagementSystem
             MessageBox.Show("Employee added successfully!");
 
             ClearEmployeeFields();
+            RefreshAllTables();
+        }
+
+        // Edit employee information
+        private void EditEmployeeRecord()
+        {
+            if (selectedEmployee == null)
+            {
+                MessageBox.Show("Select an employee first.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtName.Text))
+            {
+                MessageBox.Show("Please enter the employee name.");
+                txtName.Focus();
+                return;
+            }
+
+            selectedEmployee.Name = txtName.Text.Trim();
+            selectedEmployee.Birthday = dtpBirthday.Value.Date;
+            selectedEmployee.Department = cmbDepartment.Text;
+
+            MessageBox.Show("Employee information updated!");
+
+            selectedEmployee = null;
+            ClearEmployeeFields();
+            RefreshAllTables();
+        }
+
+        // Delete selected employee
+        private void DeleteSelectedEmployee()
+        {
+            if (selectedEmployee == null)
+            {
+                MessageBox.Show("Please select an employee first.");
+                return;
+            }
+
+            DialogResult answer = MessageBox.Show(
+                "Are you sure you want to delete " + selectedEmployee.Name + "?",
+                "Confirm Delete",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (answer == DialogResult.Yes)
+            {
+                employees.Remove(selectedEmployee);
+                selectedEmployee = null;
+
+                ClearEmployeeFields();
+                RefreshAllTables();
+
+                MessageBox.Show("Employee deleted.");
+            }
+        }
+
+        // Load selected employee for editing
+        private void LoadSelectedEmployeeForEditing()
+        {
+            if (selectedEmployee == null)
+            {
+                MessageBox.Show("Select an employee first.");
+                return;
+            }
+
+            ShowAddEmployee();
+        }
+
+        // Refresh dashboard and employees tables
+        private void RefreshAllTables()
+        {
+            if (dashboardGrid != null)
+            {
+                dashboardGrid.Rows.Clear();
+
+                foreach (Employee employee in employees)
+                {
+                    dashboardGrid.Rows.Add(
+                        employee.Name,
+                        employee.Department
+                    );
+                }
+            }
+
+            if (employeesGrid != null)
+            {
+                employeesGrid.Rows.Clear();
+
+                foreach (Employee employee in employees)
+                {
+                    employeesGrid.Rows.Add(
+                        employee.Name,
+                        employee.Birthday.ToShortDateString(),
+                        employee.Department
+                    );
+                }
+            }
         }
 
         // Employee data class
