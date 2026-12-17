@@ -28,6 +28,18 @@ namespace EmployeeManagementSystem
         // Employees table
         private DataGridView employeesGrid;
 
+        // Employee registration fields
+        private TextBox txtName;
+        private DateTimePicker dtpBirthday;
+        private ComboBox cmbDepartment;
+        private DataGridView addEmployeeGrid;
+
+        // Department names
+        private readonly string[] departmentNames =
+        {
+            "Computer Tech", "Managers", "Production", "Engineers"
+        };
+
         public Form1()
         {
             Text = "Employee Management System";
@@ -228,6 +240,85 @@ namespace EmployeeManagementSystem
             employeesGrid.Columns.Add("department", "Department");
 
             page.Controls.Add(employeesGrid);
+        }
+
+        // Add employee registration form
+        private void ShowAddEmployee()
+        {
+            PreparePage("Add Employee");
+
+            Label nameLabel = new Label
+            {
+                Text = "Employee Name",
+                Location = new Point(8, 65),
+                Size = new Size(180, 25)
+            };
+            page.Controls.Add(nameLabel);
+
+            txtName = new TextBox
+            {
+                Location = new Point(8, 92),
+                Size = new Size(250, 32)
+            };
+            page.Controls.Add(txtName);
+
+            Label birthdayLabel = new Label
+            {
+                Text = "Birthday",
+                Location = new Point(285, 65),
+                Size = new Size(180, 25)
+            };
+            page.Controls.Add(birthdayLabel);
+
+            dtpBirthday = new DateTimePicker
+            {
+                Location = new Point(285, 92),
+                Size = new Size(220, 32),
+                Format = DateTimePickerFormat.Short,
+                MaxDate = DateTime.Today
+            };
+            page.Controls.Add(dtpBirthday);
+
+            Label departmentLabel = new Label
+            {
+                Text = "Department",
+                Location = new Point(530, 65),
+                Size = new Size(180, 25)
+            };
+            page.Controls.Add(departmentLabel);
+
+            cmbDepartment = new ComboBox
+            {
+                Location = new Point(530, 92),
+                Size = new Size(220, 32),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+
+            cmbDepartment.Items.AddRange(departmentNames);
+            cmbDepartment.SelectedIndex = 0;
+            page.Controls.Add(cmbDepartment);
+
+            Button add = MakeButton("ADD", 8, 145, 135, 40);
+            add.Click += (s, e) => AddEmployeeRecord();
+            page.Controls.Add(add);
+
+            Button clear = MakeButton("CLEAR", 155, 145, 135, 40);
+            clear.Click += (s, e) => ClearEmployeeFields();
+            page.Controls.Add(clear);
+        }
+
+        // Clear employee registration fields
+        private void ClearEmployeeFields()
+        {
+            txtName.Clear();
+            dtpBirthday.Value = DateTime.Today;
+            cmbDepartment.SelectedIndex = 0;
+        }
+
+        // Employee registration action
+        private void AddEmployeeRecord()
+        {
+            // Registration functionality will be added in the next commit.
         }
 
         // Employee data class
