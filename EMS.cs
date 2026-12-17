@@ -190,6 +190,41 @@ namespace EmployeeManagementSystem
             return grid;
         }
 
+        // CREATE STAT CARD
+        private void AddStatCard(string title, string value, int x, int y)
+        {
+            Panel card = new Panel
+            {
+                Location = new Point(x, y),
+                Size = new Size(240, 60),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            Label titleLabel = new Label
+            {
+                Text = title,
+                Location = new Point(10, 7),
+                Size = new Size(215, 20),
+                Font = new Font("Segoe UI", 8, FontStyle.Bold),
+                ForeColor = ink
+            };
+
+            Label valueLabel = new Label
+            {
+                Text = value,
+                Location = new Point(10, 27),
+                Size = new Size(215, 28),
+                Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                ForeColor = blue
+            };
+
+            card.Controls.Add(titleLabel);
+            card.Controls.Add(valueLabel);
+
+            page.Controls.Add(card);
+        }
+
         // DASHBOARD PAGE
         private void ShowDashboard()
         {
@@ -206,12 +241,19 @@ namespace EmployeeManagementSystem
 
             page.Controls.Add(totalLabel);
 
+            AddStatCard(
+                "RECORDED PAYROLL",
+                employees.Sum(x => x.TotalSalary).ToString("C2"),
+                445,
+                60);
+
             dashboardGrid = CreateTable(8, 125, 920, 480);
 
-            dashboardGrid.Columns.Add("Name", "Employee Name");
-            dashboardGrid.Columns.Add("Department", "Department");
-            dashboardGrid.Columns.Add("Hours", "Hours Worked");
-            dashboardGrid.Columns.Add("Salary", "Total Salary");
+            dashboardGrid.Columns.Add("name", "Employee Name");
+            dashboardGrid.Columns.Add("birthday", "Birthday");
+            dashboardGrid.Columns.Add("department", "Department");
+            dashboardGrid.Columns.Add("hours", "Hours Worked");
+            dashboardGrid.Columns.Add("salary", "Total Salary");
 
             page.Controls.Add(dashboardGrid);
 
@@ -552,9 +594,10 @@ namespace EmployeeManagementSystem
                 {
                     dashboardGrid.Rows.Add(
                         employee.Name,
+                        employee.Birthday.ToShortDateString(),
                         employee.Department,
                         employee.HoursWorked,
-                        employee.TotalSalary.ToString("C"));
+                        employee.TotalSalary.ToString("C2"));
                 }
             }
 
@@ -647,24 +690,6 @@ namespace EmployeeManagementSystem
                 cmbPayrollEmployee.Items.Add(employee.Name);
             }
 
-            // Display the employee department and hourly rate
-            cmbPayrollEmployee.SelectedIndexChanged += (sender, e) =>
-            {
-                if (cmbPayrollEmployee.SelectedIndex >= 0)
-                {
-                    selectedDashboardEmployee =
-                        employees[cmbPayrollEmployee.SelectedIndex];
-
-                    lblPayrollDepartment.Text =
-                        "Department: " + selectedDashboardEmployee.Department;
-
-                    lblPayrollRate.Text =
-                        "Hourly Rate: " +
-                        GetHourlyRate(selectedDashboardEmployee.Department)
-                        .ToString("C2");
-                }
-            };
-
             page.Controls.Add(cmbPayrollEmployee);
 
             Label hoursLabel = new Label
@@ -683,16 +708,6 @@ namespace EmployeeManagementSystem
             };
 
             page.Controls.Add(txtHours);
-
-            // CALCULATE SALARY BUTTON
-            Button calculate = MakeButton(
-                "CALCULATE SALARY",
-                230,
-                180,
-                210,
-                CalculateSalary);
-
-            page.Controls.Add(calculate);
 
             lblPayrollDepartment = new Label
             {
@@ -723,8 +738,38 @@ namespace EmployeeManagementSystem
 
             page.Controls.Add(lblPayrollResult);
 
-            // Show the first employee's department and rate
-            // when the Payroll page opens, if an employee exists.
+            cmbPayrollEmployee.SelectedIndexChanged +=
+                (sender, e) =>
+                {
+                    if (cmbPayrollEmployee.SelectedIndex >= 0 &&
+                        cmbPayrollEmployee.SelectedIndex < employees.Count)
+                    {
+                        Employee employee =
+                            employees[cmbPayrollEmployee.SelectedIndex];
+
+                        selectedDashboardEmployee = employee;
+
+                        lblPayrollDepartment.Text =
+                            "Department: " + employee.Department;
+
+                        decimal rate =
+                            GetHourlyRate(employee.Department);
+
+                        lblPayrollRate.Text =
+                            "Hourly Rate: " + rate.ToString("C2");
+
+                        txtHours.Text =
+                            employee.HoursWorked.ToString();
+                    }
+                };
+
+            page.Controls.Add(MakeButton(
+                "CALCULATE SALARY",
+                230,
+                180,
+                210,
+                CalculateSalary));
+
             if (employees.Count > 0)
             {
                 cmbPayrollEmployee.SelectedIndex = 0;
@@ -753,19 +798,28 @@ namespace EmployeeManagementSystem
             }
         }
 
-        // CALCULATE SALARY WITH OVERTIME
+        // CALCULATE SALARY
         private void CalculateSalary()
         {
-            if (cmbPayrollEmployee.SelectedIndex < 0)
+            if (cmbPayrollEmployee == null ||
+                cmbPayrollEmployee.SelectedIndex == -1)
             {
-                MessageBox.Show("Please select an employee first.");
+                MessageBox.Show("Please select an employee.");
                 return;
             }
 
-            if (!decimal.TryParse(txtHours.Text, out decimal hours) ||
-                hours < 0)
+            decimal hours;
+
+            if (!decimal.TryParse(txtHours.Text, out hours))
             {
-                MessageBox.Show("Please enter valid working hours.");
+                MessageBox.Show("Please enter a valid number of hours.");
+                txtHours.Focus();
+                return;
+            }
+
+            if (hours < 0)
+            {
+                MessageBox.Show("Hours worked cannot be negative.");
                 txtHours.Focus();
                 return;
             }
@@ -773,16 +827,28 @@ namespace EmployeeManagementSystem
             Employee employee =
                 employees[cmbPayrollEmployee.SelectedIndex];
 
-            decimal rate = GetHourlyRate(employee.Department);
+            decimal rate =
+                GetHourlyRate(employee.Department);
 
-            decimal regularHours = Math.Min(hours, 8);
-            decimal overtimeHours = Math.Max(hours - 8, 0);
+            decimal regularHours =
+                Math.Min(hours, 8);
 
-            decimal regularPay = regularHours * rate;
-            decimal overtimePay = overtimeHours * rate * 1.10m;
+            decimal overtimeHours =
+                Math.Max(hours - 8, 0);
+
+            decimal regularPay =
+                regularHours * rate;
+
+            decimal overtimePay =
+                overtimeHours * rate * 1.10m;
+
+            decimal totalSalary =
+                regularPay + overtimePay;
 
             employee.HoursWorked = hours;
-            employee.TotalSalary = regularPay + overtimePay;
+            employee.TotalSalary = totalSalary;
+
+            selectedDashboardEmployee = employee;
 
             lblPayrollDepartment.Text =
                 "Department: " + employee.Department;
@@ -791,13 +857,11 @@ namespace EmployeeManagementSystem
                 "Hourly Rate: " + rate.ToString("C2");
 
             lblPayrollResult.Text =
-                employee.TotalSalary.ToString("C2");
-
-            selectedDashboardEmployee = employee;
+                "Total Salary: " + totalSalary.ToString("C2");
 
             RefreshAllTables();
 
-            MessageBox.Show("Salary calculated successfully!");
+            MessageBox.Show("Salary calculated successfully.");
         }
 
         // EMPLOYEE CLASS
