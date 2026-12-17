@@ -647,6 +647,24 @@ namespace EmployeeManagementSystem
                 cmbPayrollEmployee.Items.Add(employee.Name);
             }
 
+            // Display the employee department and hourly rate
+            cmbPayrollEmployee.SelectedIndexChanged += (sender, e) =>
+            {
+                if (cmbPayrollEmployee.SelectedIndex >= 0)
+                {
+                    selectedDashboardEmployee =
+                        employees[cmbPayrollEmployee.SelectedIndex];
+
+                    lblPayrollDepartment.Text =
+                        "Department: " + selectedDashboardEmployee.Department;
+
+                    lblPayrollRate.Text =
+                        "Hourly Rate: " +
+                        GetHourlyRate(selectedDashboardEmployee.Department)
+                        .ToString("C2");
+                }
+            };
+
             page.Controls.Add(cmbPayrollEmployee);
 
             Label hoursLabel = new Label
@@ -665,6 +683,16 @@ namespace EmployeeManagementSystem
             };
 
             page.Controls.Add(txtHours);
+
+            // CALCULATE SALARY BUTTON
+            Button calculate = MakeButton(
+                "CALCULATE SALARY",
+                230,
+                180,
+                210,
+                CalculateSalary);
+
+            page.Controls.Add(calculate);
 
             lblPayrollDepartment = new Label
             {
@@ -694,6 +722,82 @@ namespace EmployeeManagementSystem
             };
 
             page.Controls.Add(lblPayrollResult);
+
+            // Show the first employee's department and rate
+            // when the Payroll page opens, if an employee exists.
+            if (employees.Count > 0)
+            {
+                cmbPayrollEmployee.SelectedIndex = 0;
+            }
+        }
+
+        // GET HOURLY RATE
+        private decimal GetHourlyRate(string department)
+        {
+            switch (department)
+            {
+                case "Engineers":
+                    return 300m;
+
+                case "Computer Tech":
+                    return 350m;
+
+                case "Production":
+                    return 100m;
+
+                case "Managers":
+                    return 250m;
+
+                default:
+                    return 0m;
+            }
+        }
+
+        // CALCULATE SALARY WITH OVERTIME
+        private void CalculateSalary()
+        {
+            if (cmbPayrollEmployee.SelectedIndex < 0)
+            {
+                MessageBox.Show("Please select an employee first.");
+                return;
+            }
+
+            if (!decimal.TryParse(txtHours.Text, out decimal hours) ||
+                hours < 0)
+            {
+                MessageBox.Show("Please enter valid working hours.");
+                txtHours.Focus();
+                return;
+            }
+
+            Employee employee =
+                employees[cmbPayrollEmployee.SelectedIndex];
+
+            decimal rate = GetHourlyRate(employee.Department);
+
+            decimal regularHours = Math.Min(hours, 8);
+            decimal overtimeHours = Math.Max(hours - 8, 0);
+
+            decimal regularPay = regularHours * rate;
+            decimal overtimePay = overtimeHours * rate * 1.10m;
+
+            employee.HoursWorked = hours;
+            employee.TotalSalary = regularPay + overtimePay;
+
+            lblPayrollDepartment.Text =
+                "Department: " + employee.Department;
+
+            lblPayrollRate.Text =
+                "Hourly Rate: " + rate.ToString("C2");
+
+            lblPayrollResult.Text =
+                employee.TotalSalary.ToString("C2");
+
+            selectedDashboardEmployee = employee;
+
+            RefreshAllTables();
+
+            MessageBox.Show("Salary calculated successfully!");
         }
 
         // EMPLOYEE CLASS
