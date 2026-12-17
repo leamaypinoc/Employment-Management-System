@@ -31,6 +31,9 @@ namespace EmployeeManagementSystem
         // Employees table
         private DataGridView employeesGrid;
 
+        // Add employee table
+        private DataGridView addEmployeeGrid;
+
         // Employee registration fields
         private TextBox txtName;
         private DateTimePicker dtpBirthday;
@@ -356,6 +359,23 @@ namespace EmployeeManagementSystem
 
             page.Controls.Add(clear);
 
+            // Employee records table
+            addEmployeeGrid = new DataGridView
+            {
+                Location = new Point(8, 220),
+                Size = new Size(940, 350),
+                AllowUserToAddRows = false,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                BackgroundColor = Color.White
+            };
+
+            addEmployeeGrid.Columns.Add("name", "Employee Name");
+            addEmployeeGrid.Columns.Add("birthday", "Birthday");
+            addEmployeeGrid.Columns.Add("department", "Department");
+
+            page.Controls.Add(addEmployeeGrid);
+
             // Load selected employee information
             if (selectedEmployee != null)
             {
@@ -363,6 +383,8 @@ namespace EmployeeManagementSystem
                 dtpBirthday.Value = selectedEmployee.Birthday;
                 cmbDepartment.Text = selectedEmployee.Department;
             }
+
+            RefreshAllTables();
         }
 
         // Clear employee registration fields
@@ -474,10 +496,10 @@ namespace EmployeeManagementSystem
             ShowAddEmployee();
         }
 
-        // Refresh dashboard and employees tables
+        // Refresh all employee tables
         private void RefreshAllTables()
         {
-            if (dashboardGrid != null)
+            if (dashboardGrid != null && !dashboardGrid.IsDisposed)
             {
                 dashboardGrid.Rows.Clear();
 
@@ -485,12 +507,11 @@ namespace EmployeeManagementSystem
                 {
                     dashboardGrid.Rows.Add(
                         employee.Name,
-                        employee.Department
-                    );
+                        employee.Department);
                 }
             }
 
-            if (employeesGrid != null)
+            if (employeesGrid != null && !employeesGrid.IsDisposed)
             {
                 employeesGrid.Rows.Clear();
 
@@ -499,8 +520,20 @@ namespace EmployeeManagementSystem
                     employeesGrid.Rows.Add(
                         employee.Name,
                         employee.Birthday.ToShortDateString(),
-                        employee.Department
-                    );
+                        employee.Department);
+                }
+            }
+
+            if (addEmployeeGrid != null && !addEmployeeGrid.IsDisposed)
+            {
+                addEmployeeGrid.Rows.Clear();
+
+                foreach (Employee employee in employees)
+                {
+                    addEmployeeGrid.Rows.Add(
+                        employee.Name,
+                        employee.Birthday.ToShortDateString(),
+                        employee.Department);
                 }
             }
         }
