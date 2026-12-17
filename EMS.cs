@@ -86,11 +86,12 @@ namespace EmployeeManagementSystem
 
             sidebar.Controls.Add(systemTitle);
 
-            AddNavigationButton("Dashboard", 120, ShowDashboard);
-            AddNavigationButton("Employees", 180, ShowEmployees);
-            AddNavigationButton("Add Employee", 240, ShowAddEmployee);
+            // Navigation buttons
+            AddNavigationButton("Dashboard", 135, ShowDashboard);
+            AddNavigationButton("Employees", 190, ShowEmployees);
+            AddNavigationButton("Add Employee", 245, () => ShowAddEmployee());
             AddNavigationButton("Payroll", 300, ShowPayroll);
-            AddNavigationButton("Departments", 360, ShowDepartments);
+            AddNavigationButton("Department", 355, ShowDepartments);
 
             page = new Panel
             {
@@ -265,38 +266,52 @@ namespace EmployeeManagementSystem
         {
             PreparePage("Employees");
 
-            employeesGrid = CreateTable(8, 90, 920, 450);
+            employeesGrid = CreateTable(8, 90, 920, 390);
 
             employeesGrid.Columns.Add("Name", "Employee Name");
             employeesGrid.Columns.Add("Birthday", "Birthday");
             employeesGrid.Columns.Add("Department", "Department");
 
-            employeesGrid.SelectionChanged += (sender, e) =>
+            page.Controls.Add(employeesGrid);
+
+            // Select an employee by clicking a row
+            employeesGrid.CellClick += (s, e) =>
             {
-                if (employeesGrid.CurrentRow != null &&
-                    employeesGrid.CurrentRow.Index >= 0 &&
-                    employeesGrid.CurrentRow.Index < employees.Count)
+                if (e.RowIndex >= 0 && e.RowIndex < employees.Count)
                 {
-                    selectedEmployee =
-                        employees[employeesGrid.CurrentRow.Index];
+                    selectedEmployee = employees[e.RowIndex];
                 }
             };
 
-            page.Controls.Add(employeesGrid);
+            // Edit selected employee
+            Button edit = MakeButton(
+                "EDIT SELECTED", 8, 510, 180, EditSelectedEmployee);
 
-            page.Controls.Add(MakeButton(
-                "EDIT EMPLOYEE", 8, 560, 160,
-                LoadSelectedEmployeeForEditing));
+            page.Controls.Add(edit);
 
-            page.Controls.Add(MakeButton(
-                "DELETE EMPLOYEE", 180, 560, 170,
-                DeleteSelectedEmployee));
+            // Delete selected employee
+            Button delete = MakeButton(
+                "DELETE SELECTED", 205, 510, 180, DeleteSelectedEmployee);
+
+            page.Controls.Add(delete);
 
             RefreshAllTables();
         }
 
+        // OPEN SELECTED EMPLOYEE FOR EDITING
+        private void EditSelectedEmployee()
+        {
+            if (selectedEmployee == null)
+            {
+                MessageBox.Show("Please select an employee first.");
+                return;
+            }
+
+            ShowAddEmployee(selectedEmployee);
+        }
+
         // ADD EMPLOYEE PAGE
-        private void ShowAddEmployee()
+        private void ShowAddEmployee(Employee employeeToEdit = null)
         {
             PreparePage("Add Employee");
 
@@ -362,6 +377,12 @@ namespace EmployeeManagementSystem
             page.Controls.Add(MakeButton(
                 "CLEAR", 180, 155, 120, ClearEmployeeFields));
 
+            // Edit button
+            Button edit = MakeButton(
+                "EDIT", 302, 155, 135, EditEmployeeRecord);
+
+            page.Controls.Add(edit);
+
             addEmployeeGrid = CreateTable(8, 220, 920, 350);
 
             addEmployeeGrid.Columns.Add("Name", "Employee Name");
@@ -371,6 +392,22 @@ namespace EmployeeManagementSystem
             page.Controls.Add(addEmployeeGrid);
 
             RefreshAllTables();
+
+            // Load existing employee information when editing
+            if (employeeToEdit != null)
+            {
+                selectedEmployee = employeeToEdit;
+
+                txtName.Text = employeeToEdit.Name;
+                dtpBirthday.Value = employeeToEdit.Birthday;
+                cmbDepartment.SelectedItem = employeeToEdit.Department;
+
+                saveEmployeeButton.Text = "UPDATE EMPLOYEE";
+            }
+            else
+            {
+                selectedEmployee = null;
+            }
         }
 
         // SAVE EMPLOYEE RECORD
@@ -488,13 +525,7 @@ namespace EmployeeManagementSystem
                 return;
             }
 
-            ShowAddEmployee();
-
-            txtName.Text = selectedEmployee.Name;
-            dtpBirthday.Value = selectedEmployee.Birthday;
-            cmbDepartment.SelectedItem = selectedEmployee.Department;
-
-            saveEmployeeButton.Text = "UPDATE EMPLOYEE";
+            ShowAddEmployee(selectedEmployee);
         }
 
         // CLEAR EMPLOYEE FIELDS
@@ -738,30 +769,28 @@ namespace EmployeeManagementSystem
 
             page.Controls.Add(lblPayrollResult);
 
-            cmbPayrollEmployee.SelectedIndexChanged +=
-                (sender, e) =>
+            // Update payroll information when an employee is selected
+            cmbPayrollEmployee.SelectedIndexChanged += (s, e) =>
+            {
+                if (cmbPayrollEmployee.SelectedIndex >= 0)
                 {
-                    if (cmbPayrollEmployee.SelectedIndex >= 0 &&
-                        cmbPayrollEmployee.SelectedIndex < employees.Count)
-                    {
-                        Employee employee =
-                            employees[cmbPayrollEmployee.SelectedIndex];
+                    Employee employee =
+                        employees[cmbPayrollEmployee.SelectedIndex];
 
-                        selectedDashboardEmployee = employee;
+                    selectedDashboardEmployee = employee;
 
-                        lblPayrollDepartment.Text =
-                            "Department: " + employee.Department;
+                    lblPayrollDepartment.Text =
+                        "Department: " + employee.Department;
 
-                        decimal rate =
-                            GetHourlyRate(employee.Department);
+                    lblPayrollRate.Text = "Hourly Rate: " +
+                        GetHourlyRate(employee.Department).ToString("C2");
 
-                        lblPayrollRate.Text =
-                            "Hourly Rate: " + rate.ToString("C2");
+                    lblPayrollResult.Text =
+                        employee.TotalSalary.ToString("C2");
 
-                        txtHours.Text =
-                            employee.HoursWorked.ToString();
-                    }
-                };
+                    txtHours.Text = employee.HoursWorked.ToString();
+                }
+            };
 
             page.Controls.Add(MakeButton(
                 "CALCULATE SALARY",
